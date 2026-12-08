@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Color Sorting Simulator</title>
+<style>
+  body { font-family: Arial, sans-serif; text-align: center; }
+  canvas { border: 1px solid gray; background: #f4f4f4; }
+</style>
+</head>
+<body>
+<h2>Automated Color-Based Sorting System</h2>
+<canvas id="c" width="600" height="300"></canvas>
+<p id="info">Sensor reads: nothing yet</p>
+
+<script>
+const canvas = document.getElementById("c");
+const g = canvas.getContext("2d");
+const colors = ["red", "green", "blue"];
+const binX = { red: 200, green: 350, blue: 500 };
+const sensorX = 100;
+let items = [];
+let counts = { red: 0, green: 0, blue: 0 };
+let timer = 0;
+
+function move(item) {
+  if (!item.falling) {
+    item.x += 2;
+    if (!item.read && item.x >= sensorX) {
+      item.read = true;
+      document.getElementById("info").textContent = "Sensor reads: " + item.color;
+    }
+    if (item.x >= binX[item.color]) item.falling = true;
+  } else {
+    item.y += 4;
+    if (item.y >= 230) {
+      counts[item.color]++;
+      item.done = true;
+    }
+  }
+}
+
+function draw() {
+  g.clearRect(0, 0, 600, 300);
+  g.fillStyle = "gray";
+  g.fillRect(0, 120, 600, 10);
+  g.fillStyle = "black";
+  g.fillRect(sensorX, 70, 3, 50);
+  g.fillText("Sensor", sensorX - 15, 62);
+  for (const c of colors) {
+    g.fillStyle = c;
+    g.fillRect(binX[c] - 30, 245, 60, 45);
+    g.fillStyle = "white";
+    g.fillText(counts[c], binX[c] - 4, 272);
+  }
+  for (const item of items) {
+    g.fillStyle = item.color;
+    g.fillRect(item.x - 10, item.y, 20, 20);
+  }
+}
+
+function loop() {
+  timer++;
+  if (timer % 60 === 0) {
+    const color = colors[Math.floor(Math.random() * 3)];
+    items.push({ x: 0, y: 100, color: color, falling: false, read: false });
+  }
+  items.forEach(move);
+  items = items.filter(i => !i.done);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+loop();
+</script>
+</body>
+</html>
