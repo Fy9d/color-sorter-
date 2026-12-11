@@ -14,7 +14,7 @@ https://fy9d.github.io/color-sorter-/
 4. A counter on each bin shows how many items were sorted.
 
 ## Technologies Used
-
+- python
 - HTML
 - JavaScript
 - Canvas
